@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scholarship Recommendation System - Login</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-card">
+            <div class="login-header">
+                <h2><i class="fas fa-graduation-cap me-2"></i>Scholarship System</h2>
+                <p>Choose Your Login Type</p>
+            </div>
+            <div class="login-body">
+                <!-- Student Login Form -->
+                <div class="login-form-section">
+                    <h4><i class="fas fa-user-graduate me-2"></i>Student Login</h4>
+                    <form id="studentLoginForm">
+                        <div class="mb-3">
+                            <label for="studentEmail" class="form-label">
+                                <i class="fas fa-envelope me-2"></i>Email Address
+                            </label>
+                            <input type="email" class="form-control" id="studentEmail" name="email" 
+                                   placeholder="Enter your email" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="studentPassword" class="form-label">
+                                <i class="fas fa-lock me-2"></i>Password
+                            </label>
+                            <input type="password" class="form-control" id="studentPassword" name="password" 
+                                   placeholder="Enter your password" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100" id="studentBtn">
+                            <i class="fas fa-sign-in-alt me-2"></i>Student Login
+                        </button>
+                        <div class="text-center mt-3">
+                            <p class="mb-0 small">Don't have an account? 
+                                <a href="/auth/register" class="text-primary" style="text-decoration: none; font-weight: 600;">
+                                    <i class="fas fa-user-plus me-1"></i>Register here
+                                </a>
+                            </p>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Admin Login Form -->
+                <div class="login-form-section">
+                    <h4><i class="fas fa-user-shield me-2"></i>Admin Login</h4>
+                    <form id="adminLoginForm">
+                        <div class="mb-3">
+                            <label for="adminUsername" class="form-label">
+                                <i class="fas fa-user me-2"></i>Username
+                            </label>
+                            <input type="text" class="form-control" id="adminUsername" name="username" 
+                                   placeholder="Enter your username" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="adminPassword" class="form-label">
+                                <i class="fas fa-lock me-2"></i>Password
+                            </label>
+                            <input type="password" class="form-control" id="adminPassword" name="password" 
+                                   placeholder="Enter your password" required>
+                        </div>
+                        <button type="submit" class="btn btn-success w-100" id="adminBtn">
+                            <i class="fas fa-sign-in-alt me-2"></i>Admin Login
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Error Message -->
+                <div id="errorMessage" class="alert alert-danger d-none" role="alert">
+                    <i class="fas fa-exclamation-circle me-2"></i>
+                    <span id="errorText"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Enhanced form handling with better UX
+        function showError(message) {
+            const errorDiv = document.getElementById('errorMessage');
+            const errorText = document.getElementById('errorText');
+            errorText.textContent = message;
+            errorDiv.classList.remove('d-none');
+            errorDiv.style.animation = 'slideUp 0.3s ease-out';
+            setTimeout(() => {
+                errorDiv.classList.add('d-none');
+            }, 5000);
+        }
+
+        function setLoading(button, isLoading) {
+            if (isLoading) {
+                button.disabled = true;
+                button.innerHTML = '<span class="loading"></span> Logging in...';
+            } else {
+                button.disabled = false;
+            }
+        }
+
+        // Student Login
+        document.getElementById('studentLoginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const form = e.target;
+            const button = document.getElementById('studentBtn');
+            const formData = new FormData(form);
+            
+            setLoading(button, true);
+            
+            try {
+                const response = await fetch('/auth/student/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: new URLSearchParams(formData)
+                });
+                
+                if (response.redirected) {
+                    window.location.href = response.url;
+                } else {
+                    const data = await response.json();
+                    showError(data.error || 'Login failed. Please check your credentials.');
+                    setLoading(button, false);
+                    button.innerHTML = '<i class="fas fa-sign-in-alt me-2"></i>Student Login';
+                }
+            } catch (error) {
+                showError('Network error. Please check your database connection.');
+                setLoading(button, false);
+                button.innerHTML = '<i class="fas fa-sign-in-alt me-2"></i>Student Login';
+            }
+        });
+
+        // Admin Login
+        document.getElementById('adminLoginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const form = e.target;
+            const button = document.getElementById('adminBtn');
+            const formData = new FormData(form);
+            
+            setLoading(button, true);
+            
+            try {
+                const response = await fetch('/auth/admin/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: new URLSearchParams(formData)
+                });
+                
+                if (response.redirected) {
+                    window.location.href = response.url;
+                } else {
+                    const data = await response.json();
+                    showError(data.error || 'Login failed. Please check your credentials.');
+                    setLoading(button, false);
+                    button.innerHTML = '<i class="fas fa-sign-in-alt me-2"></i>Admin Login';
+                }
+            } catch (error) {
+                showError('Network error. Please check your database connection.');
+                setLoading(button, false);
+                button.innerHTML = '<i class="fas fa-sign-in-alt me-2"></i>Admin Login';
+            }
+        });
+    </script>
+</body>
+</html>
+
